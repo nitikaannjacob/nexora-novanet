@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Create Account</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="ms-body">
+    <div class="ms-card">
+        <div class="ms-logo">
+            <span style="color: #1d4d47; font-weight: 800; letter-spacing: 1px;">NEXORA</span>
+        </div>
+
+        <h1 class="ms-h1">Create account</h1>
+        <p class="ms-p">Join the Nexora learning journey</p>
+
+        <div class="ms-form">
+            <input type="text" id="newNameInput" placeholder="Full Name" class="ms-input" autocomplete="off">
+            <input type="email" id="newEmailInput" placeholder="Email address" class="ms-input" style="margin-top: 15px;" autocomplete="off">
+            <input type="password" id="newPassInput" placeholder="Create Password" class="ms-input" style="margin-top: 15px;">
+        </div>
+
+        <div class="ms-links">
+            <p>Already have an account? <a href="signin.html">Sign in instead</a></p>
+        </div>
+
+        <div class="ms-footer-btns">
+            <button onclick="handleSignUp()" class="ms-btn-primary">Create Account</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function handleSignUp() {
+            const name = document.getElementById('newNameInput').value.trim();
+            const email = document.getElementById('newEmailInput').value.trim();
+            const password = document.getElementById('newPassInput').value.trim();
+
+            if (name && email && password) {
+                // Save the new name to localStorage just like signin.html does
+                localStorage.setItem('nexoraUserName', name);
+
+                // Voice feedback using your existing script.js function
+                if (typeof speakText === "function") {
+                    speakText(`Welcome to Nexora, ${name}! Your account is ready.`);
+                }
+
+                // Redirect to the levels page
+                window.location.href = 'levels.html';
+            } else {
+                if (typeof speakText === "function") {
+                    speakText("Please fill in all the details to create your account.");
+                }
+                alert("Please fill in all fields.");
+            }
+        }
+    </script>
+</body>
+</html>

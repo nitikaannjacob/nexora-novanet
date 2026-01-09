@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Levels</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body class="levels-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">NEXORA</div>
+        <div id="userDisplay" class="user-badge">Hello, Explorer!</div>
+        <nav class="sidebar-nav">
+            <a href="index.html">🏠 Home</a>
+            <a href="levels.html" class="active">📚 Levels</a>
+            <a href="progress.html">🏆 Progress</a>
+            <a href="settings.html">⚙️ Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="levels-header">
+            <h2>Let’s start our learning journey!</h2>
+            <button id="toggleMode" class="toggle-btn">🌙</button>
+        </header>
+
+        <div class="cards-container">
+            <div class="card" onclick="window.location.href='sound-game.html'">
+                <span class="lock-badge">OPEN ✨</span>
+                <h3>Sound Awareness</h3>
+                <p>Listen and find the matching letter sound!</p>
+                <div class="progress"><span></span></div>
+            </div>
+
+            <div class="card" onclick="window.location.href='letter-friends.html'">
+                <span class="lock-badge">LOCKED 🔒</span>
+                <h3>Letter Friends</h3>
+                <p>Meet your A–Z friends with pictures and sounds!</p>
+                <div class="progress"><span></span></div>
+            </div>
+
+            <div class="card" onclick="window.location.href='AlphabetBallonPop.html'">
+                <span class="lock-badge">LOCKED 🔒</span>
+                <h3>Letter Rush</h3>
+                <p>Time to pop the balloons!</p>
+                <div class="progress"><span></span></div>
+            </div>
+          
+            <div class="card" onclick="window.location.href='MemoryGame.html'">
+                <span class="lock-badge">LOCKED 🔒</span>
+                <h3>Memory Game</h3>
+                <p>Match the similar letters!</p>
+                <div class="progress"><span></span></div>
+            </div>
+
+            <div class="card" onclick="window.location.href='WordBuilder.html'">
+                <span class="lock-badge">LOCKED 🔒</span>
+                <h3>Word Building</h3>
+                <p>Time for a spelling adventure!</p>
+                <div class="progress"><span></span></div>
+            </div>
+            
+            <div class="card" onclick="window.location.href='story.html'">
+                <span class="lock-badge">LOCKED 🔒</span>
+                <h3>Story</h3>
+                <p>Time for a reading adventure!</p>
+                <div class="progress"><span></span></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

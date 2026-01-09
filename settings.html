@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nexora – Settings</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="levels-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">NEXORA</div>
+        <div id="userDisplay" class="user-badge">Hello!</div>
+        <nav class="sidebar-nav">
+            <a href="index.html">🏠 Home</a>
+            <a href="levels.html">📚 Levels</a>
+            <a href="progress.html">🏆 Progress</a>
+            <a href="settings.html" class="active">⚙️ Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="card" style="max-width: 500px; margin: 40px auto; padding: 30px; text-align: center;">
+            <h2>Profile Settings</h2>
+            <input type="text" id="userNameInput" placeholder="Enter your name..."
+                style="padding: 15px; width: 80%; border-radius: 10px; border: 2px solid #5fa9a0; margin: 20px 0; font-size: 18px;">
+            <button onclick="saveName()" class="start-btn" style="width: 80%; margin-bottom: 20px;">Save Name</button>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            <p style="color: #666; font-size: 14px;">Want to start over?</p>
+            <button onclick="resetAllProgress()"
+                style="background: #ff4d4d; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">Reset
+                All Progress</button>
+        </div>
+    </main>
+    
+    <script src="script.js"></script>
+    <script>
+        /**
+         * Saves the user's name and triggers a session reset 
+         * so the new user starts from Level 1.
+         */
+        function saveName() {
+            const name = document.getElementById('userNameInput').value;
+            if (name) {
+                localStorage.setItem('nexoraUserName', name);
+                
+                // Clear the session flag and progress to ensure 
+                // the system treats this as a brand new account
+                localStorage.removeItem('nexoraActiveSession');
+                localStorage.removeItem('nexoraProgress');
+                
+                updateAllNames();
+                alert("Name saved! All levels have been reset for " + name + ".");
+                
+                // Redirect to levels page to see the fresh start
+                window.location.href = 'levels.html';
+            } else {
+                alert("Please enter a name!");
+            }
+        }
+
+        /**
+         * Completely wipes all saved game data and session status.
+         */
+        function resetAllProgress() {
+            if (confirm("Are you sure you want to reset everything? This cannot be undone.")) {
+                localStorage.removeItem('nexoraProgress');
+                localStorage.removeItem('nexoraActiveSession');
+                localStorage.removeItem('nexoraUserName');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>

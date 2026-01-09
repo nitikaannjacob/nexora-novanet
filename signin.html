@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Sign In</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Base styles for the Sign In layout */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f4f3;
+        }
+
+        .ms-card {
+            background: white;
+            padding: 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: left;
+            position: relative;
+        }
+
+        .mode-toggle-wrapper {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .ms-h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1d4d47;
+        }
+
+        .ms-input {
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 15px 0;
+            border: none;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .ms-btn-primary {
+            background-color: #1d4d47;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            float: right;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background-color: #121212 !important;
+            color: #ffffff;
+        }
+
+        body.dark-mode .ms-card {
+            background-color: #1e1e1e;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid #333;
+        }
+
+        body.dark-mode .ms-input {
+            background-color: transparent;
+            color: white;
+            border-bottom: 1px solid #5fa9a0;
+        }
+
+        body.dark-mode .ms-h1 {
+            color: #ffffff;
+        }
+    </style>
+</head>
+
+<body class="ms-body">
+    <div class="mode-toggle-wrapper">
+        <button id="toggleMode" class="toggle-btn">🌙</button>
+    </div>
+
+    <div class="ms-card">
+        <div class="ms-logo">
+            <span style="color: #1d4d47; font-weight: 800; letter-spacing: 1px;">NEXORA</span>
+        </div>
+
+        <h1 class="ms-h1">Sign in</h1>
+        <p class="ms-p">Use your Nexora account</p>
+
+        <div class="ms-form">
+            <input type="email" id="emailInput" placeholder="Email, phone, or username" class="ms-input" autocomplete="off">
+            <input type="password" id="passInput" placeholder="Password" class="ms-input">
+        </div>
+
+        <div class="ms-links">
+            <p>No account? <a href="signup.html">Create one!</a></p>
+        </div>
+
+        <div class="ms-footer-btns">
+            <button onclick="handleSignIn()" class="ms-btn-primary">Next</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // --- DARK MODE LOGIC ---
+        const toggleBtn = document.getElementById('toggleMode');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            toggleBtn.textContent = '☀️';
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            toggleBtn.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // --- SIGN IN LOGIC ---
+        function handleSignIn() {
+            const email = document.getElementById('emailInput').value.trim();
+            if (email) {
+                // Extracting a display name from the email
+                const name = email.split('@')[0];
+                
+                // Saving to 'nexoraUserName' so script.js can personalize headers
+                localStorage.setItem('nexoraUserName', name);
+
+                if (typeof speakText === "function") {
+                    speakText(`Welcome back ${name}`); // Voice feedback from script.js
+                }
+                
+                // Redirecting to levels.html where the game cards are
+                window.location.href = 'levels.html';
+            } else {
+                if (typeof speakText === "function") {
+                    speakText("Please enter your account details.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

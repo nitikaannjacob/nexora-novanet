@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Story Time</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .story-body {
+            background-color: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .story-card {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .image-frame {
+            width: 100%;
+            height: 400px;
+            background: #eee;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 2px solid #5fa9a0;
+        }
+
+        #story-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        #active-line {
+            font-size: 28px;
+            color: #1b1b1b;
+            min-height: 80px;
+            margin: 20px 0;
+            line-height: 1.5;
+            transition: opacity 0.4s ease;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ms-btn-primary {
+            background: #5fa9a0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .ms-btn-primary:hover:not(:disabled) {
+            background: #1d4d47;
+            transform: translateY(-2px);
+        }
+
+        .ms-btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .story-card {
+                padding: 20px;
+            }
+
+            .image-frame {
+                height: 250px;
+            }
+
+            #active-line {
+                font-size: 22px;
+                min-height: 60px;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+
+            .ms-btn-primary {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="story-body">
+
+    <div class="story-card">
+        <div class="progress-indicator" id="progress-indicator">Loading story...</div>
+        
+        <div class="image-frame">
+            <img id="story-img" src="" alt="Story illustration">
+        </div>
+
+        <h2 id="active-line">Loading your story...</h2>
+
+        <div class="button-row">
+            <button id="prev-btn" class="ms-btn-primary" disabled>⬅️ Back</button>
+            <button id="next-btn" class="ms-btn-primary">Start Reading ➡️</button>
+            <button id="menu-btn" class="ms-btn-primary" style="background-color: #666;">📚 Menu</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // --- 1. THE STORY DATABASE ---
+        const storyLibrary = [
+            {
+                lines: [
+                    "High up in the sky, a little star began to blink.",
+                    "It wanted to visit the green planet below.",
+                    "It slid down a rainbow like a giant slide.",
+                    "Now, it glows in a garden, helping flowers grow."
+                ],
+                images: [
+                    "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=800", // Stars
+                    "https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=800", // Earth
+                    "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800", // Rainbow
+                    "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800"  // Garden
+                ]
+            },
+            {
+                lines: [
+                    "Sam the Squirrel found a giant golden acorn.",
+                    "It was too heavy to carry to his tree.",
+                    "His forest friends came to help him push it.",
+                    "They all shared a big acorn feast that night!"
+                ],
+                images: [
+                    "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800", // Squirrel
+                    "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=800", // Forest
+                    "https://images.unsplash.com/photo-1504208434309-cb69f4fe52b0?w=800", // Friends
+                    "https://images.unsplash.com/photo-1513115044-30671694f420?w=800"  // Feast
+                ]
+            },
+            {
+                lines: [
+                    "Luna the butterfly loved to dance in the air.",
+                    "One day, she saw a flower that glowed bright blue.",
+                    "She landed on it and felt a magical tingle.",
+                    "Now Luna could paint the sky with rainbow colors!"
+                ],
+                images: [
+                    "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=800", // Butterfly
+                    "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800", // Blue flower
+                    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800", // Magic
+                    "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800"  // Rainbow sky
+                ]
+            }
+        ];
+
+        // --- 2. THE REFRESH RANDOMIZER ---
+        const randomStory = storyLibrary[Math.floor(Math.random() * storyLibrary.length)];
+        let currentLine = -1;
+
+        const activeLine = document.getElementById('active-line');
+        const storyImg = document.getElementById('story-img');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const progressIndicator = document.getElementById('progress-indicator');
+
+        // Set initial state
+        storyImg.src = randomStory.images[0];
+        progressIndicator.textContent = 'Ready to begin';
+
+        function updateDisplay() {
+            // Fade out
+            activeLine.style.opacity = 0;
+
+            setTimeout(() => {
+                const text = randomStory.lines[currentLine];
+                const img = randomStory.images[currentLine];
+
+                activeLine.textContent = text;
+                storyImg.src = img;
+
+                // Update progress indicator
+                progressIndicator.textContent = `Page ${currentLine + 1} of ${randomStory.lines.length}`;
+
+                // Fade in
+                activeLine.style.opacity = 1;
+
+                // Voice output
+                if (typeof speakText === "function") {
+                    speakText(text);
+                }
+            }, 400);
+            
+            prevBtn.disabled = (currentLine <= 0);
+            nextBtn.textContent = (currentLine === randomStory.lines.length - 1) ? "Finish 🎉" : "Next Line ➡️";
+        }
+
+        nextBtn.onclick = () => {
+            if (currentLine < randomStory.lines.length - 1) {
+                currentLine++;
+                updateDisplay();
+            } else {
+                // ===== NEW: Save 100% completion for Story =====
+                if (typeof saveLevelProgress === "function") {
+                    saveLevelProgress('Story', 100);
+                }
+                
+                // Show completion message
+                activeLine.textContent = "🎉 Story Complete! Great job!";
+                progressIndicator.textContent = "Story finished!";
+                
+                // Update button to go to progress
+                nextBtn.textContent = "View Progress 🏆";
+                nextBtn.onclick = () => {
+                    window.location.href = 'progress.html';
+                };
+            }
+        };
+
+        prevBtn.onclick = () => {
+            if (currentLine > 0) {
+                currentLine--;
+                updateDisplay();
+            }
+        };
+
+        menuBtn.onclick = () => {
+            if (confirm('Are you sure you want to return to the levels menu? Your story progress will be saved.')) {
+                // Save partial progress if at least halfway through
+                if (currentLine >= Math.floor(randomStory.lines.length / 2)) {
+                    if (typeof saveLevelProgress === "function") {
+                        const progress = Math.round(((currentLine + 1) / randomStory.lines.length) * 100);
+                        saveLevelProgress('Story', progress);
+                    }
+                }
+                window.location.href = 'levels.html';
+            }
+        };
+
+        // Auto-start on first click
+        nextBtn.addEventListener('click', function startStory() {
+            if (currentLine === -1) {
+                currentLine = 0;
+                updateDisplay();
+            }
+            nextBtn.removeEventListener('click', startStory);
+        }, { once: true });
+    </script>
+</body>
+
+</html>

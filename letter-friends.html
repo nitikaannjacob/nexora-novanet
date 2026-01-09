@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora – Letter Friends</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .flashcard {
+            background-color: transparent;
+            width: 180px;
+            height: 250px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            border: 3px solid #5fa9a0;
+        }
+
+        .flashcard-front {
+            background-color: white;
+            color: #1d4d47;
+            font-size: 80px;
+            font-weight: bold;
+        }
+
+        .flashcard-back {
+            background-color: #f0f7f6;
+            color: #1d4d47;
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-back img {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 10px;
+            object-fit: contain;
+        }
+
+        .flashcard-back h3 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: capitalize;
+        }
+    </style>
+</head>
+
+<body class="levels-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">NEXORA</div>
+        <nav class="sidebar-nav">
+            <a href="levels.html">⬅️ Back to Levels</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="levels-header">
+            <h2>Meet Your Letter Friends!</h2>
+        </header>
+
+        <div class="flashcard-grid" id="alphabetGrid"></div>
+    </main>
+
+    <script src="script.js"></script>
+
+    <script>
+        // Similarity Check: Educational icons for all letters
+        const alphabet = [
+         { letter: 'A', word: 'apple', img: 'https://openmoji.org/data/color/svg/1F34E.svg' },
+            { letter: 'B', word: 'ball', img: 'https://openmoji.org/data/color/svg/26BD.svg' },
+            { letter: 'C', word: 'cat', img: 'https://openmoji.org/data/color/svg/1F431.svg' },
+            { letter: 'D', word: 'dog', img: 'https://openmoji.org/data/color/svg/1F436.svg' },
+            { letter: 'E', word: 'elephant', img: 'https://openmoji.org/data/color/svg/1F418.svg' },
+            { letter: 'F', word: 'fish', img: 'https://openmoji.org/data/color/svg/1F41F.svg' },
+            { letter: 'G', word: 'grapes', img: 'https://openmoji.org/data/color/svg/1F347.svg' },
+            { letter: 'H', word: 'hat', img: 'https://openmoji.org/data/color/svg/1F3A9.svg' },
+            { letter: 'I', word: 'ice cream', img: 'https://openmoji.org/data/color/svg/1F366.svg' },
+            { letter: 'J', word: 'jug', img: 'https://openmoji.org/data/color/svg/1F3FA.svg' },
+            { letter: 'K', word: 'kite', img: 'https://openmoji.org/data/color/svg/1FA81.svg' },
+            { letter: 'L', word: 'lion', img: 'https://openmoji.org/data/color/svg/1F981.svg' },
+            { letter: 'M', word: 'mango', img: 'https://openmoji.org/data/color/svg/1F96D.svg' },
+            { letter: 'N', word: 'nest', img: 'nest.png' },
+            { letter: 'O', word: 'orange', img: 'https://openmoji.org/data/color/svg/1F34A.svg' },
+            { letter: 'P', word: 'parrot', img: 'par.png' },
+            { letter: 'Q', word: 'queen', img: 'q.png' },
+            { letter: 'R', word: 'rabbit', img: 'r.png' },
+            { letter: 'S', word: 'sun', img: 'https://openmoji.org/data/color/svg/2600.svg' },
+            { letter: 'T', word: 'tiger', img: 'https://openmoji.org/data/color/svg/1F42F.svg' },
+            { letter: 'U', word: 'umbrella', img: 'https://openmoji.org/data/color/svg/2602.svg' },
+            { letter: 'V', word: 'van', img: 'van.png' },
+            { letter: 'W', word: 'watch', img: 'https://openmoji.org/data/color/svg/231A.svg' },
+            { letter: 'X', word: 'xylophone', img: 'xp.png' },
+            { letter: 'Y', word: 'yak', img: 'https://openmoji.org/data/color/svg/1F403.svg' },
+            { letter: 'Z', word: 'zebra', img: 'https://openmoji.org/data/color/svg/1F993.svg' }
+        ];
+
+        const grid = document.getElementById('alphabetGrid');
+        const flippedCards = new Set(); // Tracks unique letters flipped
+
+        alphabet.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'flashcard';
+            card.innerHTML = `
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">${item.letter}</div>
+                    <div class="flashcard-back">
+                        <img src="${item.img}" alt="${item.word}">
+                        <h3>${item.word}</h3>
+                    </div>
+                </div>
+            `;
+
+            card.onclick = () => {
+                // Modified original logic to only count the first flip as progress
+                if (!card.classList.contains('flipped')) {
+                    card.classList.add('flipped');
+                    flippedCards.add(item.letter);
+
+                    // Original Voice feedback
+                    if (typeof speakText === "function") {
+                        speakText(`${item.letter}. ${item.word}`); // Use system voice if available
+                    } else {
+                        const msg = new SpeechSynthesisUtterance(`${item.letter}. ${item.word}`);
+                        msg.rate = 0.9;
+                        window.speechSynthesis.speak(msg);
+                    }
+
+                    // --- NEW PROGRESS LOGIC ---
+                    // Calculate percentage (e.g., flipping 13/26 = 50%)
+                    let currentProgress = Math.round((flippedCards.size / alphabet.length) * 100);
+                    
+                    // Save to your central system
+                    if (typeof saveLevelProgress === "function") {
+                        // Level name must match the title in levels.html exactly
+                        saveLevelProgress('Letter Friends', currentProgress); 
+                    }
+
+                    // Celebration when all 26 are revealed
+                    if (flippedCards.size === 26) {
+                        confetti({
+                            particleCount: 200,
+                            spread: 90,
+                            origin: { y: 0.6 }
+                        });
+                        setTimeout(() => {
+                            alert("Congratulations! You've learned all your Letter Friends!");
+                            window.location.href = 'levels.html'; // Return to levels to see progress
+                        }, 1500);
+                    }
+                } else {
+                    card.classList.remove('flipped'); // Allow un-flipping without losing progress
+                }
+            };
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+
+</html>

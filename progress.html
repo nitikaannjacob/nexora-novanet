@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Nexora – Progress</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ===== NEW STYLES FOR PROGRESS TRACKING ===== */
+        .progress-summary {
+            background: linear-gradient(135deg, #5fa9a0 0%, #1d4d47 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .progress-summary h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .progress-summary .big-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .levels-list {
+            margin-top: 30px;
+        }
+
+        .level-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .level-item:hover {
+            border-color: #5fa9a0;
+            box-shadow: 0 4px 12px rgba(95, 169, 160, 0.2);
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1d4d47;
+            margin-bottom: 5px;
+        }
+
+        .level-stats {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .level-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status-completed {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-available {
+            background: #5fa9a0;
+            color: white;
+        }
+
+        .status-locked {
+            background: #ccc;
+            color: #666;
+        }
+
+        .play-btn {
+            background: #5fa9a0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            background: #1d4d47;
+            transform: translateY(-2px);
+        }
+
+        .play-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body class="levels-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">NEXORA</div>
+        <div id="userDisplay" class="user-badge">Hello!</div>
+        <nav class="sidebar-nav">
+            <a href="index.html">🏠 Home</a>
+            <a href="levels.html">📚 Levels</a>
+            <a href="progress.html" class="active">🏆 Progress</a>
+            <a href="settings.html">⚙️ Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <!-- ===== NEW: Progress Summary Card ===== -->
+        <div class="card progress-summary">
+            <h3>Overall Progress</h3>
+            <div class="big-number" id="overallProgress">0%</div>
+            <p id="completionText">0 out of 6 levels completed</p>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin: 20px auto; padding: 30px;">
+            <h2 id="progressTitle">YOUR LEARNING MAP</h2>
+            <p style="color: #666; margin-bottom: 20px;">See how your skills are growing!</p>
+
+            <div style="width: 100%; height: 400px;">
+                <canvas id="progressChart"></canvas>
+            </div>
+
+            <!-- ===== NEW: Individual Level Progress ===== -->
+            <div class="levels-list" id="levelsList"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // ===== NEW: Level Configuration =====
+        const GAME_LEVELS = [
+           // Change ONLY the GAME_LEVELS array in the script block:
+            { name: 'Letter Friends', file: 'letter-friends.html', order: 1 },
+            { name: 'Sound Awareness', file: 'sound-game.html', order: 2 },
+            { name: 'Letter Rush', file: 'AlphabetBallonPop.html', order: 3 },
+            { name: 'Memory Game', file: 'MemoryGame.html', order: 4 },
+            { name: 'Word Building', file: 'WordBuilder.html', order: 5 },
+            { name: 'Story', file: 'story.html', order: 6 }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Personalize Title
+            const userName = localStorage.getItem('nexoraUserName') || "Explorer";
+            document.getElementById('progressTitle').innerText = `${userName.toUpperCase()}'S LEARNING MAP`;
+
+            // ===== NEW: Get progress data from localStorage =====
+            const progressData = JSON.parse(localStorage.getItem('nexoraProgress')) || {};
+            
+            // Calculate overall progress
+            const completedLevels = GAME_LEVELS.filter(level => 
+                progressData[level.name] >= 50
+            ).length;
+            const overallPercentage = Math.round((completedLevels / GAME_LEVELS.length) * 100);
+
+            // Update summary
+            document.getElementById('overallProgress').textContent = overallPercentage + '%';
+            document.getElementById('completionText').textContent = 
+                `${completedLevels} out of ${GAME_LEVELS.length} levels completed`;
+
+            // ===== UPDATED: Chart with all 6 levels =====
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            const labels = GAME_LEVELS.map(level => level.name);
+            const data = GAME_LEVELS.map(level => progressData[level.name] || 0);
+            
+            // Generate colors for each bar
+            const colors = [
+                'rgba(95, 169, 160, 0.7)',
+                'rgba(29, 77, 71, 0.7)',
+                'rgba(142, 198, 191, 0.7)',
+                'rgba(95, 169, 160, 0.7)',
+                'rgba(29, 77, 71, 0.7)',
+                'rgba(142, 198, 191, 0.7)'
+            ];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Mastery %',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: '#1d4d47',
+                        borderWidth: 2,
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function (value) {
+                                    return value + "%";
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // ===== NEW: Create individual level cards =====
+            const levelsList = document.getElementById('levelsList');
+            
+            GAME_LEVELS.forEach((level, index) => {
+                const score = progressData[level.name] || 0;
+                const isCompleted = score >= 50;
+                const isUnlocked = index === 0 || (progressData[GAME_LEVELS[index - 1].name] >= 50);
+                
+                let statusBadge = '';
+                let statusClass = '';
+                let playBtnDisabled = '';
+                
+                if (isCompleted) {
+                    statusBadge = '⭐ Completed';
+                    statusClass = 'status-completed';
+                } else if (isUnlocked) {
+                    statusBadge = '🎮 Available';
+                    statusClass = 'status-available';
+                } else {
+                    statusBadge = '🔒 Locked';
+                    statusClass = 'status-locked';
+                    playBtnDisabled = 'disabled';
+                }
+
+                const levelCard = document.createElement('div');
+                levelCard.className = 'level-item';
+                levelCard.innerHTML = `
+                    <div class="level-info">
+                        <div class="level-name">${level.name}</div>
+                        <div class="level-stats">Best Score: ${score}%</div>
+                    </div>
+                    <div class="level-status">
+                        <span class="status-badge ${statusClass}">${statusBadge}</span>
+                        <button class="play-btn" onclick="window.location.href='${level.file}'" ${playBtnDisabled}>
+                            ${isCompleted ? 'Play Again' : 'Start'}
+                        </button>
+                    </div>
+                `;
+                levelsList.appendChild(levelCard);
+            });
+        });
+    </script>
+</body>
+
+</html>
